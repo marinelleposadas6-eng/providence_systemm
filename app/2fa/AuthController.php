@@ -37,7 +37,7 @@ final class AuthController
                 'brand_id' => $user['brand_id'] ?? null,
             ],
         ];
-        return '../auth/2fa_verify.php';
+        return '2fa_verify.php';
     }
 
     /** Complete the login after successful OTP/recovery verification. */

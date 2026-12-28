@@ -409,6 +409,8 @@ if ($action == 'edit') {
 
 // Export to Excel
 if (isset($_GET['export']) && $_GET['export'] == 'excel') {
+    require_once __DIR__ . '/../app/2fa/bootstrap.php';
+    tfa_require_export();
     require_once __DIR__ . '/../config/export_functions.php';
 
     $export_stmt = $conn->prepare("SELECT t.*, s.name as scholar_name, s.school as scholar_school, s.scholar_type as scholar_type, COALESCE(NULLIF(o.full_name,''), o.username) as entered_by, COALESCE(NULLIF(o2.full_name,''), o2.username) as updated_by_name FROM tuitions t LEFT JOIN scholars s ON t.scholar_id = s.id LEFT JOIN program_officers o ON o.username = t.created_by LEFT JOIN program_officers o2 ON o2.username = t.updated_by WHERE t.year = ? AND t.brand_id = ? ORDER BY t.created_at DESC");
@@ -521,9 +523,9 @@ if (isset($_GET['export']) && $_GET['export'] == 'excel') {
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Tuition | <?php echo htmlspecialchars(systemFullName()); ?></title>
     <?php include __DIR__ . '/../partials/favicon.php'; ?>
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="../assets/vendor/bootstrap/bootstrap.min.css" rel="stylesheet">
     <link rel="stylesheet" href="../styles/dashboard.css?v=<?php echo time(); ?>">
-  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+  <link rel="stylesheet" href="../assets/vendor/fontawesome/css/all.min.css">
     <?php echo systemThemeCss(); ?>
     </head>
 <body>
@@ -552,7 +554,7 @@ if (isset($_GET['export']) && $_GET['export'] == 'excel') {
                         <div class="table-header">
                             <h2>Tuition Records (<?php echo $tui_count; ?>)</h2>
                             <div style="display:flex;gap:10px;">
-                                <a href="tuition.php?export=excel&year=<?php echo $selected_year; ?>" class="btn btn-primary">Export Excel</a>
+                                <a href="tuition.php?export=excel&year=<?php echo $selected_year; ?>" class="btn btn-primary js-export-totp">Export Excel</a>
                                 <a href="tuition.php?action=add&year=<?php echo $selected_year; ?>" class="btn btn-primary">+ Add Record</a>
                             </div>
                         </div>
@@ -1068,7 +1070,8 @@ if (isset($_GET['export']) && $_GET['export'] == 'excel') {
 
     initTuitionForm();
     </script>
-<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<script src="../assets/vendor/bootstrap/bootstrap.bundle.min.js"></script>
 <script src="../js/sidebar.js"></script>
+<?php include __DIR__ . '/../partials/totp_export_modal.php'; ?>
 </body>
 </html>

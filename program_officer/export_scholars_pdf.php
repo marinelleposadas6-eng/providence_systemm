@@ -9,6 +9,8 @@ require '../config/db.php';
 require '../config/scholars_functions.php';
 require '../config/export_functions.php';
 require '../config/pdf_functions.php';
+require_once __DIR__ . '/../app/2fa/bootstrap.php';
+tfa_require_export();
 
 $brand_id = getCurrentBrandId();
 $default_school_year = (date('n') >= 7 ? date('Y') : date('Y') - 1);

@@ -1,9 +1,14 @@
 <?php
 require '../config/session.php';
 require '../config/db.php';
+require_once __DIR__ . '/../app/2fa/Csrf.php';
+require_once __DIR__ . '/../app/2fa/bootstrap.php';
+
+use App\TwoFactor\Csrf;
 
 $error = '';
 if ($_SERVER['REQUEST_METHOD'] == 'POST') {
+    Csrf::requireValid();
     $username = trim((string)($_POST['username'] ?? ''));
     $password = trim((string)($_POST['password'] ?? ''));
 
@@ -18,6 +23,11 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST') {
         if (password_verify($password, $user['password'])) {
             session_regenerate_id(true);
             $_SESSION = ['_last_regenerated' => time()];
+            $challenge = tfa_begin_login($user, 'program_officer', '../program_officer/dashboard.php');
+            if ($challenge !== null) {
+                header("Location: " . $challenge);
+                exit();
+            }
             $_SESSION['username'] = $user['username'];
             $_SESSION['full_name'] = $user['full_name'] ?? '';
             $_SESSION['user_type'] = 'program_officer';
@@ -59,6 +69,7 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST') {
                 <div class="alert-error"><?php echo htmlspecialchars($error); ?></div>
             <?php endif; ?>
             <form method="POST" action="">
+                <?php echo Csrf::field(); ?>
                 <div class="form-group">
                     <label for="username">Username</label>
                     <div class="input-wrapper">

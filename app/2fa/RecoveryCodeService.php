@@ -46,8 +46,8 @@ final class RecoveryCodeService
         if ($normalized === '' || strlen($normalized) < 8) {
             return false;
         }
-        // Reformat to stored grouping (XXXX-XXXX) for consistent verification.
-        $formatted = substr($normalized, 0, 4) . '-' . substr($normalized, 4, 8);
+        // Reformat to stored grouping (XXXXXXXX-XXXXXXXX, 8 chars per group).
+        $formatted = substr($normalized, 0, 8) . '-' . substr($normalized, 8, 8);
 
         $stmt = $this->pdo->prepare(
             'SELECT id, code_hash FROM two_factor_recovery_codes

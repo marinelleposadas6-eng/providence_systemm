@@ -12,3 +12,7 @@ uploads/
 
 # Logs
 *.log
+
+# Dependencies and local secrets
+vendor/
+config/2fa_key.php

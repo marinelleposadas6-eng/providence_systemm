@@ -38,6 +38,8 @@ function buildGraduatesQuery($conn, $brand_id, $selected_year, $search) {
 }
 
 if (isset($_GET['export']) && $_GET['export'] == 'excel') {
+    require_once __DIR__ . '/../app/2fa/bootstrap.php';
+    tfa_require_export();
     require_once __DIR__ . '/../config/export_functions.php';
     list($sql, $params) = buildGraduatesQuery($conn, $brand_id, $selected_year, $search);
     $stmt = $conn->prepare($sql);
@@ -126,9 +128,9 @@ $export_query = http_build_query($export_params);
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>List of Graduates | <?php echo htmlspecialchars(systemFullName()); ?></title>
     <?php include __DIR__ . '/../partials/favicon.php'; ?>
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="../assets/vendor/bootstrap/bootstrap.min.css" rel="stylesheet">
     <link rel="stylesheet" href="../styles/dashboard.css?v=<?php echo time(); ?>">
-  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+  <link rel="stylesheet" href="../assets/vendor/fontawesome/css/all.min.css">
     <?php echo systemThemeCss(); ?>
     </head>
 <body>
@@ -158,7 +160,7 @@ $export_query = http_build_query($export_params);
                                     <a href="graduates.php?year=<?php echo $selected_year; ?>" class="btn btn-secondary">Clear</a>
                                 <?php endif; ?>
                             </form>
-                            <a href="graduates.php?<?php echo htmlspecialchars($export_query); ?>" class="btn btn-primary">Export Excel</a>
+                            <a href="graduates.php?<?php echo htmlspecialchars($export_query); ?>" class="btn btn-primary js-export-totp">Export Excel</a>
 
                         </div>
                     </div>
@@ -209,8 +211,9 @@ $export_query = http_build_query($export_params);
         }
     })();
     </script>
-    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="../assets/vendor/bootstrap/bootstrap.bundle.min.js"></script>
     <script src="../js/sidebar.js"></script>
+    <?php include __DIR__ . '/../partials/totp_export_modal.php'; ?>
 </body>
 </html>
 
