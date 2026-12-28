@@ -1,0 +1,198 @@
+Development Prompt: Google Authenticator (2FA/TOTP) Integration in PHP
+
+Act as a senior PHP developer and security engineer. Develop a complete, secure, and production-ready Two-Factor Authentication (2FA) system compatible with Google Authenticator and other TOTP-based authenticator applications.
+
+Technology Requirements
+
+
+Backend: PHP 8.2+
+
+Database: MySQL
+
+Database access: PDO with prepared statements
+
+Frontend: HTML, CSS, JavaScript, Bootstrap
+
+Authentication standard: TOTP (RFC 6238)
+
+Compatible applications: Google Authenticator, Microsoft Authenticator, Authy, and other TOTP-compatible apps.
+
+Core Features
+
+
+A. Enable 2FA
+
+Allow authenticated users to enable 2FA from their account settings.
+
+Generate a cryptographically secure, unique TOTP secret for each user.
+
+Generate a QR code using the standard otpauth:// URI format.
+
+Display the secret key as a manual setup alternative.
+
+Require the user to enter a valid 6-digit OTP before activating 2FA.
+
+Do not activate 2FA until verification succeeds.
+
+B. Login Authentication
+
+Implement a two-step login process.
+
+First, validate the user's username/email and password.
+
+If 2FA is enabled, redirect the user to a separate OTP verification screen.
+
+Validate the submitted 6-digit TOTP code.
+
+Grant access to the protected application only after successful verification.
+
+Implement secure session handling throughout the authentication process.
+
+C. OTP Validation
+
+Follow RFC 6238 TOTP standards.
+
+Use a 30-second time step.
+
+Support a configurable time window to accommodate minor clock differences.
+
+Prevent OTP replay where practical by tracking the last accepted time counter.
+
+Implement rate limiting and temporary lockout after repeated invalid attempts.
+
+D. Disable 2FA
+
+Require password confirmation and current OTP verification before disabling 2FA.
+
+Clear the user's stored TOTP secret after successful deactivation.
+
+Log the security event.
+
+E. Backup Recovery Codes
+
+Generate one-time recovery codes when 2FA is activated.
+
+Display the codes only once.
+
+Store only securely hashed recovery codes.
+
+Allow each recovery code to be used only once.
+
+Provide an option to regenerate recovery codes after identity verification.
+
+Database Design
+
+
+Create the necessary MySQL tables and migrations.
+
+Suggested user fields:
+
+id
+
+email
+
+password
+
+two_factor_enabled
+
+two_factor_secret (encrypted at rest)
+
+two_factor_confirmed_at
+
+last_accepted_totp_counter
+
+Create a separate table for recovery codes and, if needed, OTP verification attempts.
+
+Security Requirements
+
+
+Never store TOTP secrets in plaintext.
+
+Encrypt TOTP secrets using authenticated encryption such as AES-256-GCM.
+
+Keep encryption keys outside the database.
+
+Use CSRF protection.
+
+Regenerate session IDs after successful authentication.
+
+Apply secure cookie settings (HttpOnly, Secure, SameSite).
+
+Never expose TOTP secrets in application logs.
+
+Use constant-time comparisons when validating OTP values.
+
+Prevent brute-force attacks.
+
+Validate all user input on the server side.
+
+User Interface
+
+
+Create the following screens:
+
+Account Security Settings – Enable/disable 2FA.
+
+QR Code Setup – Display QR code and manual secret.
+
+Verify Authenticator – Enter the 6-digit OTP.
+
+Two-Factor Login – OTP verification after password authentication.
+
+Recovery Codes – Display and regenerate backup codes.
+
+Use a clean, responsive Bootstrap interface.
+
+Code Architecture
+
+
+Organize the implementation into reusable components:
+
+TotpService.php – Secret generation, OTP generation and verification.
+
+TwoFactorService.php – Enable, disable, and manage 2FA.
+
+AuthController.php – Login and authentication flow.
+
+TwoFactorController.php – 2FA setup and verification endpoints.
+
+RecoveryCodeService.php – Recovery code management.
+
+EncryptionService.php – Encrypt and decrypt TOTP secrets.
+
+Use a reputable, maintained PHP TOTP library compatible with RFC 6238 rather than implementing cryptographic algorithms from scratch.
+
+Expected Deliverables
+
+
+Provide:
+
+Complete PHP source code.
+
+MySQL database schema.
+
+Installation and configuration instructions.
+
+Composer dependencies.
+
+QR code generation implementation.
+
+Login integration examples.
+
+API or route definitions.
+
+Frontend pages and forms.
+
+Error handling and validation.
+
+Security implementation explanations.
+
+Testing instructions, including invalid OTP, expired OTP, replay attempts, and recovery code scenarios.
+
+Important Development Instructions
+
+Do not provide pseudocode or incomplete placeholders for core functionality. Implement working PHP code with clear separation of concerns.
+
+Ensure that the implementation works with an existing PHP login system and does not require users to replace their existing authentication mechanism.
+
+Explain how to integrate the 2FA module into an existing PHP/MySQL application.
