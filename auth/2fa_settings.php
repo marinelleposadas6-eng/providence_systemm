@@ -3,6 +3,7 @@ declare(strict_types=1);
 
 require __DIR__ . '/../config/session.php';
 require __DIR__ . '/../config/db.php';
+require_once __DIR__ . '/../config/scholars_functions.php';
 require __DIR__ . '/../app/2fa/bootstrap.php';
 require __DIR__ . '/../app/2fa/Csrf.php';
 
@@ -81,7 +82,17 @@ $backLink = ($type === 'parish') ? '../parish/account.php' : '../program_officer
     </style>
 </head>
 <body>
+    <?php
+    $page_title = 'Account Security';
+    $show_year_selector = false;
+    include __DIR__ . '/../partials/top_header.php';
+    ?>
     <div class="dashboard-layout">
+        <?php if ($type === 'parish'): ?>
+            <?php include __DIR__ . '/../partials/sidebar_parish.php'; ?>
+        <?php else: ?>
+            <?php include __DIR__ . '/../partials/sidebar_program_officer.php'; ?>
+        <?php endif; ?>
         <main class="main-content">
             <div class="content-area security-page">
                 <div style="display:flex;align-items:center;gap:12px;margin-bottom:20px;">

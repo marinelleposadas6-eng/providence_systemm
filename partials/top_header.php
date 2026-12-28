@@ -7,11 +7,16 @@ $th_year = isset($selected_year) ? (int)$selected_year : (int)date('Y');
 $th_years = (isset($year_range) && is_array($year_range)) ? $year_range : getAcademicYearRange();
 $th_script = basename($_SERVER['PHP_SELF']);
 $th_show_year = isset($show_year_selector) ? (bool)$show_year_selector : true;
+// Brand link: from /auth/ (2FA pages) go back into the user's own dashboard.
+$th_brand = 'dashboard.php';
+if ($th_dir === 'auth') {
+    $th_brand = (($_SESSION['user_type'] ?? '') === 'parish') ? '../parish/dashboard.php' : '../program_officer/dashboard.php';
+}
 ?>
 <header class="top-header">
     <div class="top-header-left">
         <button class="sidebar-toggle" type="button" aria-label="Toggle sidebar" onclick="toggleSidebar()"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18M3 12h18M3 18h18"/></svg></button>
-        <a class="top-header-brand" href="dashboard.php?year=<?php echo $th_year; ?>">
+        <a class="top-header-brand" href="<?php echo $th_brand; ?>?year=<?php echo $th_year; ?>">
             <img class="brand-logo" src="<?php echo htmlspecialchars($th_logo); ?>" alt="<?php echo htmlspecialchars(systemLogoAlt()); ?>">
             <span class="brand-text">
                 <span class="brand-name"><?php echo htmlspecialchars(systemName()); ?></span>
