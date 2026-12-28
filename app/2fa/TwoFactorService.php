@@ -3,20 +3,21 @@ declare(strict_types=1);
 
 namespace App\TwoFactor;
 
+use DateTimeImmutable;
 use PDO;
 use RuntimeException;
+use Throwable;
 
 final class TwoFactorService
 {
     private array $config;
     private TotpService $totp;
-    private EncryptionService $crypto;
+    private ?EncryptionService $crypto = null;
     private RecoveryCodeService $recovery;
 
     public function __construct(private PDO $pdo, ?array $config = null)
     {
         $this->config = $config ?? (require __DIR__ . '/../../config/2fa.php');
-        $this->crypto = new EncryptionService((string)($this->config['encryption_key'] ?? ''));
         $this->totp = new TotpService(
             (string)$this->config['issuer'],
             (int)$this->config['period'],
@@ -24,6 +25,11 @@ final class TwoFactorService
             (int)$this->config['window']
         );
         $this->recovery = new RecoveryCodeService($this->pdo);
+    }
+
+    private function crypto(): EncryptionService
+    {
+        return $this->crypto ??= new EncryptionService((string)($this->config['encryption_key'] ?? ''));
     }
 
     public function totp(): TotpService
@@ -51,7 +57,7 @@ final class TwoFactorService
     public function beginSetup(string $userType, int $userId, string $accountLabel): array
     {
         $secret = $this->totp->generateSecret();
-        $encrypted = $this->crypto->encrypt($secret);
+        $encrypted = $this->crypto()->encrypt($secret);
         [$table, $idCol] = $this->tableFor($userType);
 
         $sql = "UPDATE {$table}
@@ -65,6 +71,20 @@ final class TwoFactorService
 
         $this->log($userType, $userId, '2fa_setup_started', 'User began 2FA setup');
 
+        return [
+            'secret' => $secret,
+            'uri' => $this->totp->provisioningUri($secret, $accountLabel),
+        ];
+    }
+
+    /** Return a pending (unconfirmed) setup's secret and provisioning data, if any. */
+    public function pendingSetup(string $userType, int $userId, string $accountLabel): ?array
+    {
+        $row = $this->fetchUserRow($userType, $userId);
+        if (!$row || empty($row['two_factor_secret']) || (int)$row['two_factor_enabled'] === 1) {
+            return null;
+        }
+        $secret = $this->crypto()->decrypt($row['two_factor_secret']);
         return [
             'secret' => $secret,
             'uri' => $this->totp->provisioningUri($secret, $accountLabel),
@@ -85,7 +105,7 @@ final class TwoFactorService
             return ['ok' => false, 'message' => 'Two-factor authentication is already enabled.'];
         }
 
-        $secret = $this->crypto->decrypt($row['two_factor_secret']);
+        $secret = $this->crypto()->decrypt($row['two_factor_secret']);
         $counter = $this->totp->verify($secret, $code, null);
         if ($counter === null) {
             $this->log($userType, $userId, '2fa_confirm_failed', 'Invalid OTP during 2FA activation');
@@ -130,7 +150,7 @@ final class TwoFactorService
             return ['ok' => false, 'message' => 'Two-factor authentication is not enabled for this account.'];
         }
 
-        $secret = $this->crypto->decrypt($row['two_factor_secret']);
+        $secret = $this->crypto()->decrypt($row['two_factor_secret']);
         $lastCounter = isset($row['last_accepted_totp_counter']) ? (int)$row['last_accepted_totp_counter'] : null;
         // Treat 0 as "no counter yet" only when not confirmed; otherwise 0 is a real counter.
         if ($row['last_accepted_totp_counter'] === null) {
@@ -179,7 +199,7 @@ final class TwoFactorService
             return ['ok' => false, 'lockout' => true,
                 'message' => 'Too many invalid attempts. Try again in ' . $lock['minutes'] . ' minute(s).'];
         }
-        if (!$this->recovery->consume($userType, $userId, $code)) {
+        if (!$this->isEnabled($userType, $userId) || !$this->recovery->consume($userType, $userId, $code)) {
             $this->recordAttempt($userType, $userId, false);
             $this->log($userType, $userId, '2fa_recovery_failed', 'Invalid recovery code attempt');
             return ['ok' => false, 'message' => 'Invalid or already-used recovery code.'];
@@ -190,11 +210,47 @@ final class TwoFactorService
     }
 
     /**
-     * Disable 2FA. Requires current password (verified by caller) AND a valid OTP.
+     * Verify an OTP for a sensitive action such as a protected data export.
+     * Unlike verifyLogin() it does not advance the replay counter, so one code
+     * can confirm several actions inside its time step. Lockout still applies.
+     * @return array{ok:bool,message:string,lockout?:bool}
      */
+    public function verifyAction(string $userType, int $userId, string $code): array
+    {
+        $lock = $this->lockoutStatus($userType, $userId);
+        if ($lock['locked']) {
+            return ['ok' => false, 'lockout' => true,
+                'message' => 'Too many invalid attempts. Try again in ' . $lock['minutes'] . ' minute(s).'];
+        }
+
+        $row = $this->fetchUserRow($userType, $userId);
+        if (!$row || (int)$row['two_factor_enabled'] !== 1 || empty($row['two_factor_secret'])) {
+            return ['ok' => false, 'message' => 'Two-factor authentication is not enabled for this account.'];
+        }
+
+        $secret = $this->crypto()->decrypt($row['two_factor_secret']);
+        if ($this->totp->verify($secret, $code, null) === null) {
+            $this->recordAttempt($userType, $userId, false);
+            $this->log($userType, $userId, '2fa_export_failed', 'Invalid OTP during export verification');
+            $lock = $this->lockoutStatus($userType, $userId);
+            if ($lock['locked']) {
+                $this->log($userType, $userId, '2fa_lockout', 'Account locked after repeated invalid OTP attempts');
+                return ['ok' => false, 'lockout' => true,
+                    'message' => 'Too many invalid attempts. Try again in ' . $lock['minutes'] . ' minute(s).'];
+            }
+            return ['ok' => false, 'message' => 'Invalid authentication code. Please try again.'];
+        }
+
+        $this->recordAttempt($userType, $userId, true);
+        $this->clearAttempts($userType, $userId);
+        $this->log($userType, $userId, '2fa_export_verified', 'OTP verified for data export');
+        return ['ok' => true, 'message' => 'Verified.'];
+    }
 
     /**
      * Disable 2FA. Requires current password (verified by caller) AND a valid OTP.
+     * Password confirmation already proves identity, so the current time step may
+     * be reused even if it was just accepted for login.
      */
     public function disable(string $userType, int $userId, string $code): array
     {
@@ -202,10 +258,8 @@ final class TwoFactorService
         if (!$row || (int)$row['two_factor_enabled'] !== 1 || empty($row['two_factor_secret'])) {
             return ['ok' => false, 'message' => 'Two-factor authentication is not enabled.'];
         }
-        $secret = $this->crypto->decrypt($row['two_factor_secret']);
-        $lastCounter = $row['last_accepted_totp_counter'] !== null ? (int)$row['last_accepted_totp_counter'] : null;
-        $counter = $this->totp->verify($secret, $code, $lastCounter);
-        if ($counter === null) {
+        $secret = $this->crypto()->decrypt($row['two_factor_secret']);
+        if ($this->totp->verify($secret, $code, null) === null) {
             $this->log($userType, $userId, '2fa_disable_failed', 'Invalid OTP while disabling 2FA');
             return ['ok' => false, 'message' => 'Invalid authentication code. 2FA was not disabled.'];
         }
@@ -235,10 +289,8 @@ final class TwoFactorService
         if (!$row || (int)$row['two_factor_enabled'] !== 1 || empty($row['two_factor_secret'])) {
             return ['ok' => false, 'message' => 'Two-factor authentication is not enabled.'];
         }
-        $secret = $this->crypto->decrypt($row['two_factor_secret']);
-        $lastCounter = $row['last_accepted_totp_counter'] !== null ? (int)$row['last_accepted_totp_counter'] : null;
-        $counter = $this->totp->verify($secret, $code, $lastCounter);
-        if ($counter === null) {
+        $secret = $this->crypto()->decrypt($row['two_factor_secret']);
+        if ($this->totp->verify($secret, $code, null) === null) {
             return ['ok' => false, 'message' => 'Invalid authentication code. Codes were not regenerated.'];
         }
         $codes = $this->recovery->generate(
@@ -347,12 +399,17 @@ final class TwoFactorService
     public function log(string $userType, int $userId, string $action, string $details): void
     {
         try {
+            [$table, $idCol] = $this->tableFor($userType);
+            $lookup = $this->pdo->prepare("SELECT username FROM {$table} WHERE {$idCol} = :id LIMIT 1");
+            $lookup->execute([':id' => $userId]);
+            $actor = substr((string)($lookup->fetchColumn() ?: $userId), 0, 50);
+
             $stmt = $this->pdo->prepare(
                 'INSERT INTO activity_log (brand_id, actor, actor_role, module, action, details, year, ip_address)
                  VALUES (NULL, :actor, :role, :module, :action, :details, :year, :ip)'
             );
             $stmt->execute([
-                ':actor' => (string)$userId,
+                ':actor' => $actor,
                 ':role' => $userType,
                 ':module' => 'Security',
                 ':action' => $action,

@@ -45,6 +45,8 @@ if ($t_stmt) {
 }
 
 if (isset($_GET['export']) && $_GET['export'] == 'excel') {
+    require_once __DIR__ . '/../app/2fa/bootstrap.php';
+    tfa_require_export();
     require_once __DIR__ . '/../config/export_functions.php';
 
     $export_q = isset($_GET['q']) ? trim($_GET['q']) : '';
@@ -391,9 +393,9 @@ if (($action == 'edit' || $action == 'view') && isset($_GET['id'])) {
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Masterlist of Scholars | <?php echo htmlspecialchars(systemFullName()); ?></title>
     <?php include __DIR__ . '/../partials/favicon.php'; ?>
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="../assets/vendor/bootstrap/bootstrap.min.css" rel="stylesheet">
     <link rel="stylesheet" href="../styles/dashboard.css?v=<?php echo time(); ?>">
-  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+  <link rel="stylesheet" href="../assets/vendor/fontawesome/css/all.min.css">
     <?php echo systemThemeCss(); ?>
     <style>
         .checkbox-group {
@@ -545,8 +547,8 @@ if (($action == 'edit' || $action == 'view') && isset($_GET['id'])) {
                         <div class="table-header">
                             <h2>Scholars (<?php echo $scholar_count; ?>)</h2>
                             <div style="display:flex;gap:8px;">
-                                <a href="export_scholars_pdf.php?year=<?php echo $selected_year; ?>&amp;q=<?php echo urlencode($filter_q); ?>&amp;parish=<?php echo urlencode($filter_parish); ?>&amp;scholar_type=<?php echo urlencode($filter_scholar_type); ?>&amp;status=<?php echo urlencode($filter_status); ?>&amp;semester=<?php echo urlencode($filter_semester); ?>" class="btn btn-danger">&#9654; Export PDF</a>
-                                <a href="scholars.php?export=excel&amp;year=<?php echo $selected_year; ?>&amp;q=<?php echo urlencode($filter_q); ?>&amp;parish=<?php echo urlencode($filter_parish); ?>&amp;scholar_type=<?php echo urlencode($filter_scholar_type); ?>&amp;status=<?php echo urlencode($filter_status); ?>&amp;semester=<?php echo urlencode($filter_semester); ?>" class="btn btn-success">&#9654; Export Excel</a>
+                                <a href="export_scholars_pdf.php?year=<?php echo $selected_year; ?>&amp;q=<?php echo urlencode($filter_q); ?>&amp;parish=<?php echo urlencode($filter_parish); ?>&amp;scholar_type=<?php echo urlencode($filter_scholar_type); ?>&amp;status=<?php echo urlencode($filter_status); ?>&amp;semester=<?php echo urlencode($filter_semester); ?>" class="btn btn-danger js-export-totp">&#9654; Export PDF</a>
+                                <a href="scholars.php?export=excel&amp;year=<?php echo $selected_year; ?>&amp;q=<?php echo urlencode($filter_q); ?>&amp;parish=<?php echo urlencode($filter_parish); ?>&amp;scholar_type=<?php echo urlencode($filter_scholar_type); ?>&amp;status=<?php echo urlencode($filter_status); ?>&amp;semester=<?php echo urlencode($filter_semester); ?>" class="btn btn-success js-export-totp">&#9654; Export Excel</a>
                                 <?php if (!$is_finance): ?>
                             <a href="scholars.php?action=add&year=<?php echo $selected_year; ?>" class="btn btn-primary">+ Add Scholar</a>
                             <?php endif; ?>
@@ -1111,7 +1113,8 @@ if (($action == 'edit' || $action == 'view') && isset($_GET['id'])) {
         }
     })();
     </script>
-    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="../assets/vendor/bootstrap/bootstrap.bundle.min.js"></script>
     <script src="../js/sidebar.js"></script>
+    <?php include __DIR__ . '/../partials/totp_export_modal.php'; ?>
 </body>
 </html>

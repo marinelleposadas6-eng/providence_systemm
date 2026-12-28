@@ -125,11 +125,11 @@ $scholar_rows = $recent && $recent->num_rows > 0;
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Parish Dashboard | <?php echo htmlspecialchars(systemFullName()); ?></title>
     <?php include __DIR__ . '/../partials/favicon.php'; ?>
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="../assets/vendor/bootstrap/bootstrap.min.css" rel="stylesheet">
     <link rel="stylesheet" href="../styles/dashboard.css?v=<?php echo time(); ?>">
-  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+  <link rel="stylesheet" href="../assets/vendor/fontawesome/css/all.min.css">
     <?php echo systemThemeCss(); ?>
-    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
+    <script src="../assets/vendor/chartjs/chart.umd.min.js"></script>
     </head>
 <body>
     <?php $page_title = 'Parish Dashboard'; ?>
@@ -352,7 +352,7 @@ setInterval(function(){ location.reload(); }, 30000);
         }
     })();
     </script>
-    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="../assets/vendor/bootstrap/bootstrap.bundle.min.js"></script>
     <script src="../js/sidebar.js"></script>
 </body>
 </html>

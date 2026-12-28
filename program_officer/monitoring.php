@@ -176,6 +176,8 @@ $stmt4 = $conn->prepare("SELECT id, name, parish, scholar_type FROM scholars WHE
 
 // Export to Excel
 if (isset($_GET['export']) && $_GET['export'] == 'excel') {
+    require_once __DIR__ . '/../app/2fa/bootstrap.php';
+    tfa_require_export();
     require_once __DIR__ . '/../config/export_functions.php';
 
     $export_query = "SELECT m.*, s.school as scholar_school FROM monitoring m LEFT JOIN scholars s ON m.scholar_id = s.id WHERE m.year = ? AND m.brand_id = ?";
@@ -262,9 +264,9 @@ if (isset($_GET['export']) && $_GET['export'] == 'excel') {
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Monitoring | <?php echo htmlspecialchars(systemFullName()); ?></title>
     <?php include __DIR__ . '/../partials/favicon.php'; ?>
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="../assets/vendor/bootstrap/bootstrap.min.css" rel="stylesheet">
     <link rel="stylesheet" href="../styles/dashboard.css?v=<?php echo time(); ?>">
-  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+  <link rel="stylesheet" href="../assets/vendor/fontawesome/css/all.min.css">
     <?php echo systemThemeCss(); ?>
     </head>
 <body>
@@ -293,7 +295,7 @@ if (isset($_GET['export']) && $_GET['export'] == 'excel') {
                         <div class="table-header">
                             <h2>Monitoring Records (<?php echo $mon_count; ?>)</h2>
                             <div style="display:flex;gap:10px;">
-                                <a href="monitoring.php?export=excel&year=<?php echo $selected_year; ?>&amp;month=<?php echo (int)$selected_month; ?>" class="btn btn-success">&#9654; Export Excel</a>
+                                <a href="monitoring.php?export=excel&year=<?php echo $selected_year; ?>&amp;month=<?php echo (int)$selected_month; ?>" class="btn btn-success js-export-totp">&#9654; Export Excel</a>
                                 <?php if (!$is_finance): ?>
                                 <a href="monitoring.php?action=add&year=<?php echo $selected_year; ?>" class="btn btn-primary">+ Add Monitoring</a>
                                 <?php endif; ?>
@@ -680,8 +682,9 @@ if (isset($_GET['export']) && $_GET['export'] == 'excel') {
         }
     })();
     </script>
-    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="../assets/vendor/bootstrap/bootstrap.bundle.min.js"></script>
     <script src="../js/sidebar.js"></script>
+    <?php include __DIR__ . '/../partials/totp_export_modal.php'; ?>
 </body>
 </html>
 

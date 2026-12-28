@@ -12,7 +12,7 @@ function tfa_pdo(): PDO
         return $pdo;
     }
 
-    $host = getenv('DB_HOST') ?: 'localhost';
+    $host = getenv('DB_HOST') ?: '127.0.0.1'; // IPv4 literal: "localhost" stalls ~2s here (see config/db.php)
     $db   = getenv('DB_NAME') ?: 'providence_system';
     $user = getenv('DB_USER') ?: 'root';
     $pass = getenv('DB_PASS') ?: '';

@@ -19,6 +19,8 @@ $is_finance = function_exists('isFinanceOfficer') && isFinanceOfficer();
 if ($is_finance) { $action = 'list'; }
 
 if (isset($_GET['export']) && $_GET['export'] == 'excel') {
+    require_once __DIR__ . '/../app/2fa/bootstrap.php';
+    tfa_require_export();
     require_once __DIR__ . '/../config/export_functions.php';
     $er_stmt = $conn->prepare("SELECT r.*, s.name as scholar_name, s.school as scholar_school FROM renewals r LEFT JOIN scholars s ON r.scholar_id = s.id WHERE r.year = ? AND r.brand_id = ? ORDER BY r.created_at DESC");
     $export_renewals = null;
@@ -197,9 +199,9 @@ if ($action == 'edit' && isset($_GET['id'])) {
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Renewal Form | <?php echo htmlspecialchars(systemFullName()); ?></title>
     <?php include __DIR__ . '/../partials/favicon.php'; ?>
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="../assets/vendor/bootstrap/bootstrap.min.css" rel="stylesheet">
     <link rel="stylesheet" href="../styles/dashboard.css?v=<?php echo time(); ?>">
-  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+  <link rel="stylesheet" href="../assets/vendor/fontawesome/css/all.min.css">
     <?php echo systemThemeCss(); ?>
     <style>
         #renewalRequirements {
@@ -308,7 +310,7 @@ if ($action == 'edit' && isset($_GET['id'])) {
                         <div class="table-header">
                             <h2>Renewal Forms</h2>
                             <div style="display:flex;gap:8px;">
-                                <a href="renewals.php?export=excel&year=<?php echo $selected_year; ?>" class="btn btn-success">&#9654; Export Excel</a>
+                                <a href="renewals.php?export=excel&year=<?php echo $selected_year; ?>" class="btn btn-success js-export-totp">&#9654; Export Excel</a>
                                 <?php if (!$is_finance): ?>
                                 <a href="renewals.php?action=add&year=<?php echo $selected_year; ?>" class="btn btn-primary">+ Add Renewal</a>
                                 <?php endif; ?>
@@ -431,7 +433,7 @@ if ($action == 'edit' && isset($_GET['id'])) {
         }
     })();
     </script>
-    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="../assets/vendor/bootstrap/bootstrap.bundle.min.js"></script>
     <script src="../js/sidebar.js"></script>
     <script>
     (function () {
@@ -578,6 +580,7 @@ if ($action == 'edit' && isset($_GET['id'])) {
         if (parishDisplay && scholarSelect && scholarSelect.value) updateParish();
     })();
     </script>
+    <?php include __DIR__ . '/../partials/totp_export_modal.php'; ?>
 </body>
 </html>
 

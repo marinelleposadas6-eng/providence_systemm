@@ -1,5 +1,7 @@
 <?php
-$host = "localhost";
+// 127.0.0.1, not "localhost": MariaDB listens on IPv4 only and this machine's
+// resolver stalls ~2s on "localhost" (tries ::1 first, hosts entry is commented out).
+$host = "127.0.0.1";
 $user = "root";
 $pass = "";
 $db   = "providence_system";
@@ -340,7 +342,7 @@ if (!$res || $res->num_rows == 0) {
 $check = $conn->query("SELECT COUNT(*) as cnt FROM program_officers");
 $needs_seed = $check && $check->fetch_assoc()['cnt'] == 0;
 if ($needs_seed) {
-    $hashed = password_hash('password123', PASSWORD_DEFAULT);
+    $hashed = password_hash('Providence123', PASSWORD_DEFAULT);
     $stmt = $conn->prepare("INSERT INTO program_officers (username, password, full_name) VALUES ('Program Officer', ?, 'Program Officer')");
     $stmt->bind_param("s", $hashed);
     $stmt->execute();

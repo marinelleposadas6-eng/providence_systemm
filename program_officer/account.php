@@ -154,9 +154,9 @@ $my_has_photo = (strpos($my_avatar, 'uploads/profiles/') === 0);
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>My Account | <?php echo htmlspecialchars(systemFullName()); ?></title>
     <?php include __DIR__ . '/../partials/favicon.php'; ?>
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="../assets/vendor/bootstrap/bootstrap.min.css" rel="stylesheet">
     <link rel="stylesheet" href="../styles/dashboard.css?v=<?php echo time(); ?>">
-  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+  <link rel="stylesheet" href="../assets/vendor/fontawesome/css/all.min.css">
     <?php echo systemThemeCss(); ?>
     <style>
         .settings-page { max-width: 880px; }
@@ -256,6 +256,19 @@ $my_has_photo = (strpos($my_avatar, 'uploads/profiles/') === 0);
                         </form>
                     </div>
                 </section>
+
+                <section class="settings-panel settings-card">
+                    <header class="settings-card-head">
+                        <div class="settings-card-icon"><i class="fa fa-shield-halved"></i></div>
+                        <div>
+                            <h2>Two-Factor Authentication</h2>
+                            <p>Add an authenticator app and manage recovery codes for your account.</p>
+                        </div>
+                    </header>
+                    <div class="settings-card-body">
+                        <a href="../auth/2fa_settings.php" class="btn btn-success"><i class="fa fa-shield-halved"></i> Manage 2FA</a>
+                    </div>
+                </section>
             </div>
         </main>
     </div>
@@ -270,7 +283,7 @@ $my_has_photo = (strpos($my_avatar, 'uploads/profiles/') === 0);
         }
     })();
     </script>
-    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="../assets/vendor/bootstrap/bootstrap.bundle.min.js"></script>
     <script src="../js/sidebar.js"></script>
 </body>
 </html>

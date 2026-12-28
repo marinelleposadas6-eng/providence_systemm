@@ -5,10 +5,14 @@ declare(strict_types=1);
  * 2FA configuration.
  *
  * The encryption key MUST be 32 random bytes, base64-encoded, and kept OUTSIDE
- * the database. Set it via the environment (TFA_ENCRYPTION_KEY) or in this
- * file (do not commit a real key). Generate one with:
+ * the database. Set it via TFA_ENCRYPTION_KEY or the gitignored config/2fa_key.php
+ * returning the key string. Generate one with:
  *   php -r "echo base64_encode(random_bytes(32)), PHP_EOL;"
  */
+$key = (string)(getenv('TFA_ENCRYPTION_KEY') ?: '');
+if ($key === '' && is_file(__DIR__ . '/2fa_key.php')) {
+    $key = (string)(require __DIR__ . '/2fa_key.php');
+}
 return [
     'issuer' => getenv('TFA_ISSUER') ?: 'Providence Scholarship System',
     'digits' => 6,
@@ -18,6 +22,8 @@ return [
     'recovery_code_length' => 8, // chars per group; codes shown as XXXX-XXXX
     'max_attempts' => 5,
     'lockout_minutes' => 15,
+    // Seconds a verified session stays unlocked for protected exports (Excel/PDF).
+    'export_grant_seconds' => 300,
     // Base64-encoded 32-byte key. REQUIRED in production.
-    'encryption_key' => getenv('TFA_ENCRYPTION_KEY') ?: '',
+    'encryption_key' => $key,
 ];

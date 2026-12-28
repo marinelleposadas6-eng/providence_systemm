@@ -1,0 +1,45 @@
+/*
+ * Six-box OTP code input (see js/otp-input.js).
+ * Base style targets light surfaces (export modal); .otp-input--dark
+ * matches the glass inputs used on the dark login screens.
+ */
+.otp-input {
+    display: flex;
+    gap: 8px;
+}
+.otp-input input[type="text"] {
+    flex: 1 1 0;
+    min-width: 0;
+    max-width: 48px;
+    height: 52px;
+    padding: 0;
+    text-align: center;
+    font-size: 22px;
+    font-weight: 700;
+    font-family: inherit;
+    color: #0f172a;
+    background: #ffffff;
+    border: 1.5px solid #d1d5db;
+    border-radius: 10px;
+    transition: border-color 0.2s ease, box-shadow 0.2s ease, background 0.2s ease;
+}
+.otp-input input[type="text"]:focus {
+    outline: none;
+    border-color: var(--accent, #2d9a36);
+    box-shadow: 0 0 0 4px var(--accent-soft, rgba(45, 154, 54, 0.22));
+}
+.otp-input.is-complete input[type="text"] {
+    border-color: var(--accent, #2d9a36);
+}
+
+.otp-input--dark input[type="text"] {
+    background: rgba(255, 255, 255, 0.06);
+    border-color: rgba(255, 255, 255, 0.15);
+    color: #dcfce7;
+    caret-color: #dcfce7;
+}
+.otp-input--dark input[type="text"]:focus {
+    background: rgba(255, 255, 255, 0.1);
+    border-color: var(--accent, #00a60f);
+    box-shadow: 0 0 0 4px var(--accent-soft, rgba(0, 165, 15, 0.22));
+}
