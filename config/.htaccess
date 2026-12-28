@@ -1,0 +1,14 @@
+# Configuration and includes are server-side only. These files are pulled in
+# with require/include, never requested directly over HTTP, so lock the whole
+# directory down.
+<IfModule mod_authz_core.c>
+    Require all denied
+</IfModule>
+<IfModule !mod_authz_core.c>
+    Order allow,deny
+    Deny from all
+</IfModule>
+
+<IfModule mod_autoindex.c>
+    Options -Indexes
+</IfModule>

@@ -1,0 +1,14 @@
+# OS / IDE
+.DS_Store
+Thumbs.db
+.vscode/
+
+# PHP sessions / local storage
+sessions/
+storage/backups/
+
+# Local uploads (runtime data)
+uploads/
+
+# Logs
+*.log

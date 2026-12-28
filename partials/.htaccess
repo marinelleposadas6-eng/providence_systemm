@@ -1,0 +1,15 @@
+# Layout partials are pulled in with include/require and are never fetched
+# over HTTP. Requesting one directly runs it outside of its expected context,
+# which produced "Call to undefined function ..." fatal errors and leaked the
+# server's absolute file path. Lock the directory down.
+<IfModule mod_authz_core.c>
+    Require all denied
+</IfModule>
+<IfModule !mod_authz_core.c>
+    Order allow,deny
+    Deny from all
+</IfModule>
+
+<IfModule mod_autoindex.c>
+    Options -Indexes
+</IfModule>
