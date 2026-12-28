@@ -14,5 +14,7 @@ uploads/
 *.log
 
 # Dependencies and local secrets
-vendor/
+# Leading slash: only the Composer root vendor/, NOT assets/vendor/ (vendored
+# frontend libs are committed on purpose so pages work without CDNs).
+/vendor/
 config/2fa_key.php
