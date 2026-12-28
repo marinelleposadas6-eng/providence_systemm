@@ -1,7 +1,8 @@
 <?php
 $sb_year = isset($selected_year) ? $selected_year : (int)date('Y');
 $sb_cur = basename($_SERVER['PHP_SELF']);
-$sb_base = '';
+// Pages served from /auth/ (2FA pages) need links prefixed back into /program_officer/.
+$sb_base = (basename(dirname($_SERVER['PHP_SELF'])) === 'auth') ? '../program_officer/' : '';
 $sb_logo = '../' . systemLogoPath();
 $sb_avatar = '../' . currentUserAvatarPath();
 $sb_scholar_open = in_array($sb_cur, array('scholars.php', 'graduates.php'));
@@ -63,7 +64,7 @@ $sb_is_admin = (($_SESSION['user_role'] ?? '') === 'admin');
     </div>
     <div class="sidebar-bottom">
         <h3 class="section-title">Account</h3>
-        <div class="account account-link" role="button" tabindex="0" title="Edit my profile" onclick="window.location.href='account.php?year=<?php echo $sb_year; ?>'" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();window.location.href='account.php?year=<?php echo $sb_year; ?>';}">
+        <div class="account account-link" role="button" tabindex="0" title="Edit my profile" onclick="window.location.href='<?php echo $sb_base; ?>account.php?year=<?php echo $sb_year; ?>'" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();window.location.href='<?php echo $sb_base; ?>account.php?year=<?php echo $sb_year; ?>';}">
             <img src="<?php echo htmlspecialchars($sb_avatar); ?>?v=<?php echo time(); ?>" alt="Profile" class="profile-pic">
             <div class="account-info">
                 <p class="name"><?php echo htmlspecialchars(currentUserDisplayName()); ?></p>
